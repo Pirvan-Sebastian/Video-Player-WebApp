@@ -14,11 +14,18 @@
     <video id="videoSursa" preload="metadata"></video>
     <canvas id="canvasPlayer" width="800" height="450"></canvas>
     <ul id="listaPlaylist"></ul>
+    <div>
 
-    <label id="drop-zone">
-      Drop videos here, or click to upload.
-      <input type="file" id="file-input" multiple accept="video/*" />
-    </label>
-    <ul id="preview"></ul>
+      <label id="drop-zone">
+        Drop VIDEOS here, or click to upload.
+        <input type="file" id="file-input" multiple accept="video/*" />
+      </label>
+
+      <label id="drop-zone-JSON">
+        Drop SUBTITLES here, or click to upload.
+        <input type="file" id="file-input-JSON" multiple accept=".json,application/json" />
+      </label>
+
+    </div>
   </body>
 </html>

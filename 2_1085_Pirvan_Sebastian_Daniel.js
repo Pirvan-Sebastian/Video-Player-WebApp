@@ -1,9 +1,25 @@
 // 1. MODEL
 const playlist = [
-  { titlu: "film1.mp4", src: "media/film1.mp4", subtitrari: "media/film1.json" },
-  { titlu: "film2.mp4", src: "media/film2.mp4", subtitrari: "media/film2.json" },
-  { titlu: "film3.mp4", src: "media/film3.mp4", subtitrari: "media/film3.json" },
-  { titlu: "film4.mp4", src: "media/film4.mp4", subtitrari: "media/film4.json" },
+  {
+    titlu: "film1.mp4",
+    src: "media/film1.mp4",
+    subtitrari: "media/film1.json",
+  },
+  {
+    titlu: "film2.mp4",
+    src: "media/film2.mp4",
+    subtitrari: "media/film2.json",
+  },
+  {
+    titlu: "film3.mp4",
+    src: "media/film3.mp4",
+    subtitrari: "media/film3.json",
+  },
+  {
+    titlu: "film4.mp4",
+    src: "media/film4.mp4",
+    subtitrari: "media/film4.json",
+  },
 ];
 
 let indexCurent = 0;
@@ -132,6 +148,48 @@ function dropHandler(ev, listaEl) {
 
   displayVideo(files, listaEl);
 }
+//FUNCTII JSON Subtitrari
+//elimin .json
+function eliminaExtensie(numeFisier) {
+  const pctExtensie = numeFisier.lastIndexOf(".");
+  if (pctExtensie > 0) {
+    return numeFisier.slice(0, pctExtensie);
+  }
+
+  return numeFisier;
+}
+
+function adaugaSubtitrariJson(files, listaEl) {
+  let adaugat = false;
+
+  for (const file of files) {
+    const esteJson =
+      file.type === "application/json" ||
+      file.name.toLowerCase().endsWith(".json");
+
+    if (!esteJson) continue;
+
+    const bazaNume = eliminaExtensie(file.name).toLowerCase();
+
+    const filmGasit = playlist.find(
+      (film) => eliminaExtensie(film.titlu).toLowerCase() === bazaNume,
+    );
+
+    //daca nu are acelasi nume cu nici un film din lista ALERT!
+    if (!filmGasit) {
+      alert("Subtitrarile trebuie sa aiba acelasi nume cu fisierul video");
+      continue;
+    }
+
+    filmGasit.subtitrari = URL.createObjectURL(file);
+    adaugat = true;
+  }
+
+  if (adaugat) {
+    afisarePlaylist(listaEl);
+  }
+}
+
 // 4. INITIALIZARE
 document.addEventListener("DOMContentLoaded", () => {
   //atribui variabile Js elementelor din HTML
@@ -142,6 +200,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const dropZone = document.getElementById("drop-zone");
   const preview = document.getElementById("preview");
   const fileInput = document.getElementById("file-input");
+  const dropZoneJson = document.getElementById("drop-zone-JSON");
+  const fileInputJson = document.getElementById("file-input-JSON");
 
   incarcaFilmCurent(video);
   afisarePlaylist(listaPlaylist);
@@ -198,10 +258,54 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
+  window.addEventListener("dragover", (e) => {
+    const fileItems = [...e.dataTransfer.items].filter(
+      (item) => item.kind === "file",
+    );
+    if (fileItems.length > 0) {
+      e.preventDefault();
+      if (!dropZone.contains(e.target) && !dropZoneJson.contains(e.target)) {
+        e.dataTransfer.dropEffect = "none";
+      }
+    }
+  });
 
   //Funcioneaza pe click input la fel ca pe  Drag and Drop
   fileInput.addEventListener("change", (e) => {
     displayVideo(e.target.files, listaPlaylist);
+  });
+
+  fileInputJson.addEventListener("change", (e) => {
+    adaugaSubtitrariJson(e.target.files, listaPlaylist);
+    e.target.value = "";
+
+    console.log(playlist)
+  });
+
+  // events pentru dropzone JSON
+  dropZoneJson.addEventListener("drop", (e) => {
+    e.preventDefault();
+    const files = [...e.dataTransfer.items]
+      .map((item) => item.getAsFile())
+      .filter((file) => file);
+
+    adaugaSubtitrariJson(files, listaPlaylist);
+  });
+
+  dropZoneJson.addEventListener("dragover", (e) => {
+    const fileItems = [...e.dataTransfer.items].filter(
+      (item) => item.kind === "file",
+    );
+    if (fileItems.length > 0) {
+      e.preventDefault();
+      const areJson = fileItems.some(
+        (item) =>
+          item.type === "application/json" ||
+          (item.getAsFile() &&
+            item.getAsFile().name.toLowerCase().endsWith(".json")),
+      );
+      e.dataTransfer.dropEffect = areJson ? "copy" : "none";
+    }
   });
 
   loopCanvas(video, canvas, ctx);

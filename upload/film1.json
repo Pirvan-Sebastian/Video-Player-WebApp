@@ -1,0 +1,5 @@
+[
+  { "start": 0, "end": 4, "text": "Salut! Acesta este testul pentru Film 1." },
+  { "start": 4.5, "end": 8.5, "text": "Subtitrarile se sincronizeaza cu currentTime." },
+  { "start": 9, "end": 13, "text": "Incarcate dinamic prin fetch din fisierul JSON." }
+]
