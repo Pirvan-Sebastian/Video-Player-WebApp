@@ -1,13 +1,12 @@
 // 1. MODEL
 const playlist = [
-  { titlu: "Film 1", src: "media/film1.mp4", subtitrari: "media/film1.json" },
-  { titlu: "Film 2", src: "media/film2.mp4", subtitrari: "media/film2.json" },
-  { titlu: "Film 3", src: "media/film3.mp4", subtitrari: "media/film3.json" },
-  { titlu: "Film 4", src: "media/film4.mp4", subtitrari: "media/film4.json" },
+  { titlu: "film1.mp4", src: "media/film1.mp4", subtitrari: "media/film1.json" },
+  { titlu: "film2.mp4", src: "media/film2.mp4", subtitrari: "media/film2.json" },
+  { titlu: "film3.mp4", src: "media/film3.mp4", subtitrari: "media/film3.json" },
+  { titlu: "film4.mp4", src: "media/film4.mp4", subtitrari: "media/film4.json" },
 ];
 
 let indexCurent = 0;
-
 
 // 2. AFISARE
 function afisarePlaylist(listaEl) {
@@ -111,6 +110,28 @@ function onSelectareFilm(event, videoEl, listaEl) {
   });
 }
 
+function displayVideo(files, listaEl) {
+  for (const file of files) {
+    if (file.type.startsWith("video/")) {
+      playlist.push({
+        titlu: file.name,
+        src: URL.createObjectURL(file),
+        subtitrari: null,
+      });
+    }
+  }
+
+  afisarePlaylist(listaEl);
+}
+
+function dropHandler(ev, listaEl) {
+  ev.preventDefault();
+  const files = [...ev.dataTransfer.items]
+    .map((item) => item.getAsFile())
+    .filter((file) => file);
+
+  displayVideo(files, listaEl);
+}
 // 4. INITIALIZARE
 document.addEventListener("DOMContentLoaded", () => {
   //atribui variabile Js elementelor din HTML
@@ -118,6 +139,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const canvas = document.getElementById("canvasPlayer");
   const ctx = canvas.getContext("2d");
   const listaPlaylist = document.getElementById("listaPlaylist");
+  const dropZone = document.getElementById("drop-zone");
+  const preview = document.getElementById("preview");
+  const fileInput = document.getElementById("file-input");
 
   incarcaFilmCurent(video);
   afisarePlaylist(listaPlaylist);
@@ -138,6 +162,46 @@ document.addEventListener("DOMContentLoaded", () => {
   //cand dau lcik pe un li im ida play la videoul respectiv
   listaPlaylist.addEventListener("click", (event) => {
     onSelectareFilm(event, video, listaPlaylist);
+  });
+
+  //Event drop fisier in zona
+  dropZone.addEventListener("drop", (e) => dropHandler(e, listaPlaylist));
+
+  dropZone.addEventListener("dragover", (e) => {
+    const fileItems = [...e.dataTransfer.items].filter(
+      (item) => item.kind === "file",
+    );
+    if (fileItems.length > 0) {
+      e.preventDefault();
+      if (fileItems.some((item) => item.type.startsWith("video/"))) {
+        e.dataTransfer.dropEffect = "copy";
+      } else {
+        e.dataTransfer.dropEffect = "none";
+      }
+    }
+  });
+
+  //sa nu mearga daca nu este dropped in zona de drop
+  window.addEventListener("drop", (e) => {
+    if ([...e.dataTransfer.items].some((item) => item.kind === "file")) {
+      e.preventDefault();
+    }
+  });
+  window.addEventListener("dragover", (e) => {
+    const fileItems = [...e.dataTransfer.items].filter(
+      (item) => item.kind === "file",
+    );
+    if (fileItems.length > 0) {
+      e.preventDefault();
+      if (!dropZone.contains(e.target)) {
+        e.dataTransfer.dropEffect = "none";
+      }
+    }
+  });
+
+  //Funcioneaza pe click input la fel ca pe  Drag and Drop
+  fileInput.addEventListener("change", (e) => {
+    displayVideo(e.target.files, listaPlaylist);
   });
 
   loopCanvas(video, canvas, ctx);

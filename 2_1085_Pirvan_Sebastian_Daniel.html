@@ -1,20 +1,24 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Video Player</title>
 
     <!-- legare fisiere CSS si JS -->
-    <link rel="stylesheet" href="./2_1085_Pirvan_Sebastian_Daniel.css">
+    <link rel="stylesheet" href="./2_1085_Pirvan_Sebastian_Daniel.css" />
     <script src="./2_1085_Pirvan_Sebastian_Daniel.js"></script>
-</head>
+  </head>
 
-<body>
+  <body>
     <video id="videoSursa" preload="metadata"></video>
     <canvas id="canvasPlayer" width="800" height="450"></canvas>
     <ul id="listaPlaylist"></ul>
-</body>
 
+    <label id="drop-zone">
+      Drop videos here, or click to upload.
+      <input type="file" id="file-input" multiple accept="video/*" />
+    </label>
+    <ul id="preview"></ul>
+  </body>
 </html>
