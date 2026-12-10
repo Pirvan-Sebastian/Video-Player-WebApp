@@ -8,6 +8,7 @@ const playlist = [
 
 let indexCurent = 0;
 
+
 // 2. AFISARE
 function afisarePlaylist(listaEl) {
   //golesc lista ( reset)
@@ -17,6 +18,7 @@ function afisarePlaylist(listaEl) {
   playlist.forEach((film, index) => {
     const li = document.createElement("li");
     li.textContent = film.titlu;
+    li.dataset.index = index;
 
     if (index === indexCurent) {
       li.classList.add("activ");
@@ -94,6 +96,21 @@ function loopCanvas(videoEl, canvasEl, ctx) {
   });
 }
 
+function onSelectareFilm(event, videoEl, listaEl) {
+  const li = event.target.closest("li");
+  if (!li) return;
+
+  const indexNou = Number(li.dataset.index);
+  if (Number.isNaN(indexNou) || !playlist[indexNou]) return;
+
+  indexCurent = indexNou;
+  incarcaFilmCurent(videoEl);
+  afisarePlaylist(listaEl);
+  videoEl.play().catch((err) => {
+    console.error("NU a putut porni Video!:", err);
+  });
+}
+
 // 4. INITIALIZARE
 document.addEventListener("DOMContentLoaded", () => {
   //atribui variabile Js elementelor din HTML
@@ -116,6 +133,11 @@ document.addEventListener("DOMContentLoaded", () => {
   //events canvas
   canvas.addEventListener("click", () => {
     playVideo(video);
+  });
+
+  //cand dau lcik pe un li im ida play la videoul respectiv
+  listaPlaylist.addEventListener("click", (event) => {
+    onSelectareFilm(event, video, listaPlaylist);
   });
 
   loopCanvas(video, canvas, ctx);
