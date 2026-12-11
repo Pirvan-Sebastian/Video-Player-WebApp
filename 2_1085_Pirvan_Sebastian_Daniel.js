@@ -24,6 +24,10 @@ const playlist = [
 
 let indexCurent = 0;
 
+let subtitrariCurente = [];
+
+let urlSubtitrariIncarcat = null;
+
 // 2. AFISARE
 function afisarePlaylist(listaEl) {
   //golesc lista ( reset)
@@ -51,6 +55,7 @@ function incarcaFilmCurent(videoEl) {
   if (!film) return;
   videoEl.src = film.src;
   videoEl.load();
+  incarcaSubtitrariFilm(film);
 }
 
 function deseneazaVideo(videoEl, canvasEl, ctx) {
@@ -78,6 +83,8 @@ function deseneazaVideo(videoEl, canvasEl, ctx) {
   ctx.fillStyle = "black";
   ctx.fillRect(0, 0, cw, ch);
   ctx.drawImage(videoEl, 0, 0, vw, vh, dx, dy, dw, dh);
+
+  deseneazaSubtitrari(videoEl, canvasEl, ctx);
 }
 
 // 3. EVENIMENTE
@@ -183,11 +190,62 @@ function adaugaSubtitrariJson(files, listaEl) {
 
     filmGasit.subtitrari = URL.createObjectURL(file);
     adaugat = true;
+    if (filmGasit === playlist[indexCurent]) {
+      incarcaSubtitrariFilm(filmGasit);
+    }
   }
 
   if (adaugat) {
     afisarePlaylist(listaEl);
   }
+}
+
+async function incarcaSubtitrariFilm(film) {
+  subtitrariCurente = [];
+  urlSubtitrariIncarcat = null;
+
+  if (!film || !film.subtitrari) return;
+
+  try {
+    const raspuns = await fetch(film.subtitrari);
+    if (!raspuns.ok) {
+      return;
+    }
+
+    //conversie JSON -> Obiect
+    const date = await raspuns.json();
+    //verificare daca datele sunt un array(vector de replici)
+    if (Array.isArray(date)) {
+      subtitrariCurente = date;
+      urlSubtitrariIncarcat = film.subtitrari;
+    }
+  } catch (err) {
+    console.error("Eroare la citirea JSON-ului de subtitrari:", err);
+  }
+}
+
+function deseneazaSubtitrari(videoEl, canvasEl, ctx) {
+  if (!videoEl || subtitrariCurente.length === 0) return;
+
+  const timpCurent = videoEl.currentTime;
+
+  //primul element din vectorul de subtitrari ce are include timpul curent in [timpStart,timpEnd]
+  const replica = subtitrariCurente.find(
+    (item) => timpCurent >= item.start && timpCurent <= item.end,
+  );
+
+  if (!replica || !replica.text) return;
+
+  const x = canvasEl.width / 2; // mijloc
+  const y = canvasEl.height - 25; // la 25px mai sus de amrginea de jos
+
+  ctx.font = "bold 20px Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.51)";
+  ctx.fillRect(0, y - 24, canvasEl.width, 32);
+
+  ctx.fillStyle = "white";
+  ctx.fillText(replica.text, x, y);
 }
 
 // 4. INITIALIZARE
@@ -279,7 +337,7 @@ document.addEventListener("DOMContentLoaded", () => {
     adaugaSubtitrariJson(e.target.files, listaPlaylist);
     e.target.value = "";
 
-    console.log(playlist)
+    console.log(playlist);
   });
 
   // events pentru dropzone JSON
