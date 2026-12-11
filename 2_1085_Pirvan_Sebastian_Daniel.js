@@ -264,6 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
   incarcaFilmCurent(video);
   afisarePlaylist(listaPlaylist);
 
+  
   //events video
   video.addEventListener("loadeddata", () => {
     deseneazaVideo(video, canvas, ctx);
