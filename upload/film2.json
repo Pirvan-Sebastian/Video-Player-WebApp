@@ -1,5 +1,5 @@
 [
   { "start": 0, "end": 3.5, "text": "Film 2 - inceputul clipului." },
-  { "start": 4, "end": 8, "text": "Verificam potrivirea numelui film2.json cu film2.mp4." },
-  { "start": 8.5, "end": 12, "text": "Finalul secventei de test pentru Film 2." }
+  { "start": 4, "end": 8, "text": "Incarcate dinamic in acest proiect de nota 10" },
+  { "start": 8.5, "end": 12, "text": "Subtitrarile spun ca este un proiect de nota 10" }
 ]
