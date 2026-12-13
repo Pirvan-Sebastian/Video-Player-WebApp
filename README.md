@@ -9,3 +9,5 @@ Simple Video Player Web App built with HTML, CSS, and vanilla JavaScript that re
 - Displays a preview frame corresponding to the cursor position when hovering over the progress bar.
 - Applies selectable real-time pixel manipulation effects.
 - Saves and restores current playlist position, volume level, and mute state via Local Storage.
+
+Hosted on https://pirvan-sebastian.github.io/
