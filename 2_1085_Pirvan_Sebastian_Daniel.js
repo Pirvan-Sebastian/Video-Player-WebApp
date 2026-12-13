@@ -1,28 +1,28 @@
 // -------------------------------------1. MODEL------------------------------------------
 //--pentru test:
-const playlist = [
-  {
-    titlu: "film1.mp4",
-    src: "media/film1.mp4",
-    subtitrari: "upload/film1.json",
-  },
-  {
-    titlu: "film2.mp4",
-    src: "media/film2.mp4",
-    subtitrari: "",
-  },
-  {
-    titlu: "film3.mp4",
-    src: "media/film3.mp4",
-    subtitrari: "",
-  },
-  {
-    titlu: "film4.mp4",
-    src: "media/film4.mp4",
-    subtitrari: "",
-  },
-];
-// const playlist = [];
+// const playlist = [
+//   {
+//     titlu: "film1.mp4",
+//     src: "media/film1.mp4",
+//     subtitrari: "upload/film1.json",
+//   },
+//   {
+//     titlu: "film2.mp4",
+//     src: "media/film2.mp4",
+//     subtitrari: "",
+//   },
+//   {
+//     titlu: "film3.mp4",
+//     src: "media/film3.mp4",
+//     subtitrari: "",
+//   },
+//   {
+//     titlu: "film4.mp4",
+//     src: "media/film4.mp4",
+//     subtitrari: "",
+//   },
+// ];
+const playlist = [];
 let indexCurent = 0;
 let subtitrariCurente = [];
 let urlSubtitrariIncarcat = null;
@@ -30,6 +30,7 @@ let mouseX = -1;
 let mouseY = -1;
 let ultimulTimpCerut = -1;
 let videoPreview = null;
+let efectCurent = "normal";
 
 //----------------------- 2. AFISARE------------------------------------------------------------
 function afisarePlaylist(listaEl) {
@@ -118,6 +119,9 @@ function deseneazaVideo(videoEl, canvasEl, ctx) {
   ctx.fillStyle = "black";
   ctx.fillRect(0, 0, cw, ch);
   ctx.drawImage(videoEl, 0, 0, vw, vh, dx, dy, dw, dh);
+
+  //efectele
+  aplicaEfectCanvas(ctx, cw, ch);
 
   deseneazaSubtitrari(videoEl, canvasEl, ctx);
   deseneazaControaleCanvas(videoEl, canvasEl, ctx);
@@ -302,6 +306,49 @@ function deseneazaPreviewCadru(videoEl, canvasEl, ctx, progX, progW, baraY) {
     ctx.fillStyle = "#222";
     ctx.fillRect(prevX, prevY, prevW, prevH);
   }
+}
+
+function aplicaEfectCanvas(ctx, cw, ch) {
+  if (!efectCurent || efectCurent === "normal") return;
+
+  const imgData = ctx.getImageData(0, 0, cw, ch);
+  const data = imgData.data;
+
+  for (let i = 0; i < data.length; i += 4) {
+    let r = data[i];
+    let g = data[i + 1];
+    let b = data[i + 2];
+
+    if (efectCurent === "invert") {
+      r = 255 - r;
+      g = 255 - g;
+      b = 255 - b;
+    } else if (efectCurent === "grayscale") {
+      const gri = (r + g + b) / 3;
+      r = gri;
+      g = gri;
+      b = gri;
+    } else if (efectCurent === "contrast") {
+      const factor = 1.4;
+      r = factor * (r - 128) + 128;
+      g = factor * (g - 128) + 128;
+      b = factor * (b - 128) + 128;
+    }
+
+    //le pastrez intre 0 si 255
+    if (r < 0) r = 0;
+    if (r > 255) r = 255;
+    if (g < 0) g = 0;
+    if (g > 255) g = 255;
+    if (b < 0) b = 0;
+    if (b > 255) b = 255;
+
+    data[i] = r;
+    data[i + 1] = g;
+    data[i + 2] = b;
+  }
+
+  ctx.putImageData(imgData, 0, 0);
 }
 // ---------------------------------3. EVENIMENTE----------------------------------------------------------------------------
 function onFilmTerminat(videoEl, listaEl) {
@@ -719,6 +766,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const fileInput = document.getElementById("file-input");
   const dropZoneJson = document.getElementById("drop-zone-JSON");
   const fileInputJson = document.getElementById("file-input-JSON");
+  const selectEfect = document.getElementById("selectEfect");
 
   videoPreview = document.createElement("video");
   videoPreview.muted = true;
@@ -831,6 +879,10 @@ document.addEventListener("DOMContentLoaded", () => {
       e.dataTransfer.dropEffect = areJson ? "copy" : "none";
     }
   });
+
+  selectEfect.addEventListener("change", (e) => {
+      efectCurent = e.target.value;
+    });
 
   loopCanvas(video, canvas, ctx);
 });

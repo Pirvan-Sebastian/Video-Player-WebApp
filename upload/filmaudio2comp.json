@@ -1,0 +1,6 @@
+[
+  { "start": 0, "end": 3.5, "text": "Film Audio - inceputul clipului." },
+  { "start": 4, "end": 8, "text": "Acest Video Are si sunet" },
+  { "start": 8.5, "end": 12, "text": "incercati bara de volum" },
+  { "start": 12.5, "end": 20, "text": "merge si bara de preview?" }
+]

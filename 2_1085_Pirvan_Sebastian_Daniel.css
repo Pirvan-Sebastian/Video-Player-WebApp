@@ -44,7 +44,7 @@ body {
   font-family: Arial, sans-serif;
   margin: 20px;
   background-color: #f7f7f7;
-  color: #222;
+  color: black;
 }
 
 video {
@@ -100,4 +100,29 @@ body > div {
   width: 800px;
   max-width: 100%;
   margin: 0 auto;
+}
+
+.bara-efecte {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 800px;
+  max-width: 100%;
+  margin: 0 auto 12px auto;
+}
+
+.bara-efecte label {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+#selectEfect {
+  padding: 6px 10px;
+  border: 1px solid gray;
+  border-radius: 4px;
+  background-color: white;
+  color: black;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  cursor: pointer;
 }
