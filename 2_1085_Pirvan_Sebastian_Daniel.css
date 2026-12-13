@@ -1,14 +1,14 @@
 video {
-    display: none;
+  display: none;
 }
 /* COD PENTRU DRAG AND DROP MDN */
 #drop-zone {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 200px;
-  max-width: 100%;
-  height: 50px;
+  flex: 1;
+  min-width: 220px;
+  height: 100px;
   padding: 1em;
   border: 1px solid #cccccc;
   border-radius: 4px;
@@ -24,13 +24,13 @@ video {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 200px;
-  max-width: 100%;
-  height: 50px;
+  flex: 1;
+  min-width: 220px;
+  height: 100px;
   padding: 1em;
   border: 1px solid #cccccc;
   border-radius: 4px;
-  color: slategray;
+  color: #3a85e9;
   cursor: pointer;
 }
 
@@ -39,3 +39,65 @@ video {
 }
 
 /* COD PENTRU DRAG AND DROP MDN */
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 20px;
+  background-color: #f7f7f7;
+  color: #222;
+}
+
+video {
+  display: none;
+}
+
+#canvasPlayer {
+  display: block;
+  margin: 0 auto 16px auto;
+  max-width: 100%;
+  background-color: #000;
+}
+
+#listaPlaylist {
+  list-style: none;
+  padding: 0;
+  width: 800px;
+  max-width: 100%;
+  margin: 0 auto 16px auto;
+}
+
+#listaPlaylist li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  background-color: #fff;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+#listaPlaylist li.activ {
+  background-color: #e6f0ff;
+  border-color: #3a85e9;
+  font-weight: bold;
+}
+
+#listaPlaylist li span {
+  flex: 1;
+}
+
+#listaPlaylist button {
+  padding: 4px 8px;
+  cursor: pointer;
+}
+
+body > div {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  width: 800px;
+  max-width: 100%;
+  margin: 0 auto;
+}
