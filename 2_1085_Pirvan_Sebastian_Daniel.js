@@ -28,6 +28,8 @@ let subtitrariCurente = [];
 let urlSubtitrariIncarcat = null;
 let mouseX = -1;
 let mouseY = -1;
+let ultimulTimpCerut = -1;
+let videoPreview = null;
 
 //----------------------- 2. AFISARE------------------------------------------------------------
 function afisarePlaylist(listaEl) {
@@ -121,6 +123,30 @@ function deseneazaVideo(videoEl, canvasEl, ctx) {
   deseneazaControaleCanvas(videoEl, canvasEl, ctx);
 }
 
+function deseneazaSubtitrari(videoEl, canvasEl, ctx) {
+  if (!videoEl || subtitrariCurente.length === 0) return;
+
+  const timpCurent = videoEl.currentTime;
+
+  //primul element din vectorul de subtitrari ce are include timpul curent in [timpStart,timpEnd]
+  const replica = subtitrariCurente.find(
+    (item) => timpCurent >= item.start && timpCurent <= item.end,
+  );
+
+  if (!replica || !replica.text) return;
+
+  const x = canvasEl.width / 2; // mijloc
+  const y = canvasEl.height - 25; // la 25px mai sus de amrginea de jos
+
+  ctx.font = "bold 20px Arial, sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(0, 0, 0, 0.51)";
+  ctx.fillRect(0, y - 24, canvasEl.width, 32);
+
+  ctx.fillStyle = "white";
+  ctx.fillText(replica.text, x, y);
+}
+
 //desenare butoane
 function deseneazaControaleCanvas(videoEl, canvasEl, ctx) {
   if (mouseX < 0 || mouseY < 0) return; //nu desenez cand mouse ul e in afara deci -1
@@ -144,6 +170,7 @@ function deseneazaControaleCanvas(videoEl, canvasEl, ctx) {
   const playX = prevX + btnW + gap; // 18 + 32 + 6 = 56
   const nextX = playX + btnW + gap; // 56 + 32 + 6 = 94
 
+  ctx.font = " 10px Arial, sans-serif"; //pentru a nu lua bold si 20px de la subtitrari
   ctx.textAlign = "center";
   ctx.textBaseline = "middle"; //centrez elementele pe mijloc ca in excel
 
@@ -211,10 +238,71 @@ function deseneazaControaleCanvas(videoEl, canvasEl, ctx) {
   ctx.fillStyle = "white";
   ctx.fillRect(volX, barY, volW * volCurent, 8);
 
+  deseneazaPreviewCadru(videoEl, canvasEl, ctx, progX, progW, baraY);
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic"; //resetez asezarea textului pentru subtitrari
 }
 
+function deseneazaPreviewCadru(videoEl, canvasEl, ctx, progX, progW, baraY) {
+  const cw = canvasEl.width;
+  const barY = baraY + 34 / 2 - 4;
+  const barH = 8;
+
+  //vad daca e hover peste bara de progress
+  let hoverProgress = false;
+  if (
+    mouseX >= progX &&
+    mouseX <= progX + progW &&
+    mouseY >= barY - 8 &&
+    mouseY <= barY + barH + 8
+  ) {
+    hoverProgress = true;
+  }
+  if (!hoverProgress) return;
+
+  //raportul dintre bara si timpul din video
+  let raport = (mouseX - progX) / progW;
+  if (raport < 0) raport = 0;
+  if (raport > 1) raport = 1;
+
+  const timpDorit = raport * videoEl.duration;
+
+  //daca sursa pentru preview e alta fata de videoclipul curent
+  const srcPrez = videoEl.src;
+  if (srcPrez && videoPreview.src !== srcPrez) {
+    videoPreview.src = srcPrez;
+    ultimulTimpCerut = -1;
+  }
+
+  //verificat daca a trecut o perioada mai mare de timp deorece mousemove se executa foarte des
+  if (Math.abs(timpDorit - ultimulTimpCerut) > 0.25) {
+    ultimulTimpCerut = timpDorit;
+    if (videoPreview.readyState >= 1) {
+      videoPreview.currentTime = timpDorit;
+    }
+  }
+
+  // dimenisuni feresastra preview
+  const prevW = 120;
+  const prevH = 68;
+  let prevX = mouseX - prevW / 2;
+  const prevY = baraY - prevH - 8;
+
+  ctx.fillStyle = "rgba(0, 0, 0, 0.66)";
+  ctx.fillRect(prevX - 2, prevY - 2, prevW + 4, prevH + 4);
+
+  // Desenam daca are date incarcate
+  if (
+    videoPreview.readyState >= 2 &&
+    videoPreview.videoWidth &&
+    videoPreview.videoHeight
+  ) {
+    ctx.drawImage(videoPreview, prevX, prevY, prevW, prevH);
+  } else {
+    ctx.fillStyle = "#222";
+    ctx.fillRect(prevX, prevY, prevW, prevH);
+  }
+}
 // ---------------------------------3. EVENIMENTE----------------------------------------------------------------------------
 function onFilmTerminat(videoEl, listaEl) {
   if (playlist.length === 0) return;
@@ -353,30 +441,6 @@ async function incarcaSubtitrariFilm(film) {
   } catch (err) {
     console.error("Eroare la citirea JSON-ului de subtitrari:", err);
   }
-}
-
-function deseneazaSubtitrari(videoEl, canvasEl, ctx) {
-  if (!videoEl || subtitrariCurente.length === 0) return;
-
-  const timpCurent = videoEl.currentTime;
-
-  //primul element din vectorul de subtitrari ce are include timpul curent in [timpStart,timpEnd]
-  const replica = subtitrariCurente.find(
-    (item) => timpCurent >= item.start && timpCurent <= item.end,
-  );
-
-  if (!replica || !replica.text) return;
-
-  const x = canvasEl.width / 2; // mijloc
-  const y = canvasEl.height - 25; // la 25px mai sus de amrginea de jos
-
-  ctx.font = "bold 20px Arial, sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillStyle = "rgba(0, 0, 0, 0.51)";
-  ctx.fillRect(0, y - 24, canvasEl.width, 32);
-
-  ctx.fillStyle = "white";
-  ctx.fillText(replica.text, x, y);
 }
 
 function mutaFilmSus(index, listaEl, videoEl) {
@@ -536,6 +600,114 @@ function onMouseLeaveCanvas() {
   mouseY = -1;
 }
 
+function onClickCanvas(event, videoEl, canvasEl, listaEl) {
+  const rect = canvasEl.getBoundingClientRect();
+  const clickX = ((event.clientX - rect.left) * canvasEl.width) / rect.width;
+  const clickY = ((event.clientY - rect.top) * canvasEl.height) / rect.height;
+
+  //recalculez si declar marimile ca in deseneazaControaleCanvas
+  const cw = canvasEl.width;
+  const ch = canvasEl.height;
+  const baraH = 34;
+  const baraY = ch - baraH - 10;
+
+  const btnW = 32;
+  const btnH = 24;
+  const btnY = baraY + 5;
+  const gap = 6;
+
+  const prevX = 10 + 8;
+  const playX = prevX + btnW + gap;
+  const nextX = playX + btnW + gap;
+
+  const volW = 70;
+  const progX = 136;
+  const volX = cw - 18 - volW;
+  const progW = volX - progX - 12;
+  const barY = baraY + baraH / 2 - 4;
+  const barH = 8;
+
+  //Previous
+  if (
+    clickX >= prevX &&
+    clickX <= prevX + btnW &&
+    clickY >= btnY &&
+    clickY <= btnY + btnH
+  ) {
+    if (playlist.length === 0) return;
+    indexCurent = (indexCurent - 1 + playlist.length) % playlist.length; // ca sa o iau de la capat daca dau next la ultimul sau invers daca dau prev la primul
+    salveazaSetari(videoEl);
+    incarcaFilmCurent(videoEl);
+    afisarePlaylist(listaEl);
+    videoEl.play().catch((err) => {
+      console.error("NU a putut porni Video!:", err);
+    });
+    return;
+  }
+
+  //Play pause
+  if (
+    clickX >= playX &&
+    clickX <= playX + btnW &&
+    clickY >= btnY &&
+    clickY <= btnY + btnH
+  ) {
+    playVideo(videoEl);
+    return;
+  }
+
+  // Next
+  if (
+    clickX >= nextX &&
+    clickX <= nextX + btnW &&
+    clickY >= btnY &&
+    clickY <= btnY + btnH
+  ) {
+    if (playlist.length === 0) return;
+    indexCurent = (indexCurent + 1) % playlist.length; // ca sa o iau de la capat daca dau next la ultimul sau invers daca dau prev la primul
+    salveazaSetari(videoEl);
+    incarcaFilmCurent(videoEl);
+    afisarePlaylist(listaEl);
+    videoEl.play().catch((err) => {
+      console.error("NU a putut porni Video!:", err);
+    });
+    return;
+  }
+
+  //progress bar
+  if (
+    clickX >= progX &&
+    clickX <= progX + progW &&
+    clickY >= barY - 6 &&
+    clickY <= barY + barH + 6
+  ) {
+    if (videoEl.duration > 0) {
+      let raport = (clickX - progX) / progW;
+      if (raport < 0) raport = 0;
+      if (raport > 1) raport = 1;
+      videoEl.currentTime = raport * videoEl.duration;
+    }
+    return;
+  }
+
+  // Volum
+  if (
+    clickX >= volX &&
+    clickX <= volX + volW &&
+    clickY >= barY - 6 &&
+    clickY <= barY + barH + 6
+  ) {
+    let nivel = (clickX - volX) / volW;
+    if (nivel < 0) nivel = 0;
+    if (nivel > 1) nivel = 1;
+    videoEl.volume = nivel;
+    videoEl.muted = false;
+    salveazaSetari(videoEl);
+    return;
+  }
+  playVideo(videoEl);
+}
+
 // ------------------------------------------4. INITIALIZARE-----------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
   //atribui variabile Js elementelor din HTML
@@ -548,6 +720,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const fileInput = document.getElementById("file-input");
   const dropZoneJson = document.getElementById("drop-zone-JSON");
   const fileInputJson = document.getElementById("file-input-JSON");
+
+  videoPreview = document.createElement("video");
+  videoPreview.muted = true;
+  videoPreview.preload = "metadata";
 
   //incarc setarile din local storage
   incarcaSetari(video);
@@ -563,8 +739,11 @@ document.addEventListener("DOMContentLoaded", () => {
     onFilmTerminat(video, listaPlaylist);
   });
   //events canvas
-  canvas.addEventListener("click", () => {
-    playVideo(video);
+  // canvas.addEventListener("click", () => {
+  //   playVideo(video);
+  // });
+  canvas.addEventListener("click", (e) => {
+    onClickCanvas(e, video, canvas, listaPlaylist);
   });
   canvas.addEventListener("mousemove", (e) => {
     onMouseMoveCanvas(e, canvas);
