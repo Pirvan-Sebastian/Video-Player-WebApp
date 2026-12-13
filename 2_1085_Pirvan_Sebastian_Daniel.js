@@ -79,100 +79,6 @@ function afisarePlaylist(listaEl) {
   });
 }
 
-function mutaFilmSus(index, listaEl, videoEl) {
-  if (index <= 0 || index >= playlist.length) return;
-
-  //swap
-  const temp = playlist[index - 1];
-  playlist[index - 1] = playlist[index];
-  playlist[index] = temp;
-
-  //tratez mutarea filmului curent
-  if (indexCurent === index) {
-    indexCurent = index - 1;
-  } else if (indexCurent === index - 1) {
-    indexCurent = index;
-  }
-
-  //refresh lista
-  afisarePlaylist(listaEl);
-}
-
-function mutaFilmJos(index, listaEl, videoEl) {
-  if (index < 0 || index >= playlist.length - 1) return;
-
-  const temp = playlist[index + 1];
-  playlist[index + 1] = playlist[index];
-  playlist[index] = temp;
-
-  if (indexCurent === index) {
-    indexCurent = index + 1;
-  } else if (indexCurent === index + 1) {
-    indexCurent = index;
-  }
-
-  afisarePlaylist(listaEl);
-}
-
-function stergeFilm(index, videoEl, listaEl, canvasEl, ctx) {
-  if (index < 0 || index >= playlist.length) return;
-
-  playlist.splice(index, 1);
-
-  //Daca am sters tot
-  if (playlist.length === 0) {
-    indexCurent = 0;
-    subtitrariCurente = [];
-    urlSubtitrariIncarcat = null;
-    videoEl.pause();
-    videoEl.removeAttribute("src");
-    videoEl.load();
-    if (ctx && canvasEl) {
-      ctx.fillStyle = "black";
-      ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
-    }
-    afisarePlaylist(listaEl);
-    return;
-  }
-
-  //daca am sters de pe poz mai mica decat filmul curent
-  if (index < indexCurent) {
-    indexCurent -= 1;
-  } else if (index === indexCurent) //daca am sters filmul curent
-  {
-    //daca era ultimul din lista, altfel se da play la ce vine automat in locul lui
-    if (indexCurent >= playlist.length) {
-      //incarc ultimul film
-      indexCurent = playlist.length - 1;
-    }
-    incarcaFilmCurent(videoEl);
-  }
-
-  afisarePlaylist(listaEl);
-}
-
-//tratez cazul in care apas pe un buton din li sau daca apas pe li pentru a schimba filmul
-function onClickListaPlaylist(event, videoEl, listaEl, canvasEl, ctx) {
-  const buton = event.target.closest("button[data-actiune]");
-
-  if (buton) {
-    const index = Number(buton.dataset.index);
-    const actiune = buton.dataset.actiune;
-
-    if (Number.isNaN(index)) return;
-
-    if (actiune === "sus") {
-      mutaFilmSus(index, listaEl, videoEl);
-    } else if (actiune === "jos") {
-      mutaFilmJos(index, listaEl, videoEl);
-    } else if (actiune === "sterge") {
-      stergeFilm(index, videoEl, listaEl, canvasEl, ctx);
-    }
-    return;
-  }
-
-  onSelectareFilm(event, videoEl, listaEl);
-}
 //incarca in video filmul selectat
 function incarcaFilmCurent(videoEl) {
   const film = playlist[indexCurent];
@@ -219,6 +125,7 @@ function onFilmTerminat(videoEl, listaEl) {
 
   //avansez cu 1 in lista de filme, iar daca termina de ultimul se intoarce la 0 adica primul
   indexCurent = (indexCurent + 1) % playlist.length;
+  salveazaSetari(videoEl); //fac update la setarile din local storage
   incarcaFilmCurent(videoEl);
   afisarePlaylist(listaEl);
   videoEl.play();
@@ -252,6 +159,8 @@ function onSelectareFilm(event, videoEl, listaEl) {
   if (Number.isNaN(indexNou) || !playlist[indexNou]) return;
 
   indexCurent = indexNou;
+
+  salveazaSetari(videoEl);
   incarcaFilmCurent(videoEl);
   afisarePlaylist(listaEl);
   videoEl.play().catch((err) => {
@@ -374,6 +283,154 @@ function deseneazaSubtitrari(videoEl, canvasEl, ctx) {
   ctx.fillText(replica.text, x, y);
 }
 
+function mutaFilmSus(index, listaEl, videoEl) {
+  if (index <= 0 || index >= playlist.length) return;
+
+  //swap
+  const temp = playlist[index - 1];
+  playlist[index - 1] = playlist[index];
+  playlist[index] = temp;
+
+  //tratez mutarea filmului curent
+  if (indexCurent === index) {
+    indexCurent = index - 1;
+  } else if (indexCurent === index - 1) {
+    indexCurent = index;
+  }
+
+  //refresh lista
+  afisarePlaylist(listaEl);
+  salveazaSetari(videoEl); //fac update la setarile din local storage
+}
+
+function mutaFilmJos(index, listaEl, videoEl) {
+  if (index < 0 || index >= playlist.length - 1) return;
+
+  const temp = playlist[index + 1];
+  playlist[index + 1] = playlist[index];
+  playlist[index] = temp;
+
+  if (indexCurent === index) {
+    indexCurent = index + 1;
+  } else if (indexCurent === index + 1) {
+    indexCurent = index;
+  }
+
+  afisarePlaylist(listaEl);
+  salveazaSetari(videoEl); //fac update la setarile din local storage
+}
+
+function stergeFilm(index, videoEl, listaEl, canvasEl, ctx) {
+  if (index < 0 || index >= playlist.length) return;
+
+  playlist.splice(index, 1);
+
+  //Daca am sters tot
+  if (playlist.length === 0) {
+    indexCurent = 0;
+    subtitrariCurente = [];
+    urlSubtitrariIncarcat = null;
+    videoEl.pause();
+    videoEl.removeAttribute("src");
+    videoEl.load();
+    if (ctx && canvasEl) {
+      ctx.fillStyle = "black";
+      ctx.fillRect(0, 0, canvasEl.width, canvasEl.height);
+    }
+    afisarePlaylist(listaEl);
+    salveazaSetari(videoEl); //fac update la setarile din local storage
+    return;
+  }
+
+  //daca am sters de pe poz mai mica decat filmul curent
+  if (index < indexCurent) {
+    indexCurent -= 1;
+  } else if (index === indexCurent) //daca am sters filmul curent
+  {
+    //daca era ultimul din lista, altfel se da play la ce vine automat in locul lui
+    if (indexCurent >= playlist.length) {
+      //incarc ultimul film
+      indexCurent = playlist.length - 1;
+    }
+    incarcaFilmCurent(videoEl);
+  }
+
+  afisarePlaylist(listaEl);
+  salveazaSetari(videoEl); //fac update la setarile din local storage
+}
+
+//tratez cazul in care apas pe un buton din li sau daca apas pe li pentru a schimba filmul
+function onClickListaPlaylist(event, videoEl, listaEl, canvasEl, ctx) {
+  const buton = event.target.closest("button[data-actiune]");
+
+  if (buton) {
+    const index = Number(buton.dataset.index);
+    const actiune = buton.dataset.actiune;
+
+    if (Number.isNaN(index)) return;
+
+    if (actiune === "sus") {
+      mutaFilmSus(index, listaEl, videoEl);
+    } else if (actiune === "jos") {
+      mutaFilmJos(index, listaEl, videoEl);
+    } else if (actiune === "sterge") {
+      stergeFilm(index, videoEl, listaEl, canvasEl, ctx);
+    }
+    return;
+  }
+
+  onSelectareFilm(event, videoEl, listaEl);
+}
+
+//Functii Local Storage
+
+/*
+player_indexCurent= filmul din lista pe care a ramas
+player_volum=volumul videoclipului
+player_mute= true/false daca e pe mute
+*/
+
+function salveazaSetari(videoEl) {
+  localStorage.setItem("player_indexCurent", String(indexCurent));
+
+  if (videoEl) {
+    localStorage.setItem("player_volum", String(videoEl.volume));
+    localStorage.setItem("player_mute", String(videoEl.muted));
+  }
+}
+
+function incarcaSetari(videoEl) {
+  const indexSalvat = Number(localStorage.getItem("player_indexCurent"));
+  if (
+    Number.isNaN(indexSalvat) === false &&
+    indexSalvat >= 0 &&
+    indexSalvat < playlist.length
+  ) {
+    indexCurent = indexSalvat;
+  }
+
+  if (videoEl) {
+    const volumSalvat = Number(localStorage.getItem("player_volum"));
+    if (
+      Number.isNaN(volumSalvat) === false &&
+      volumSalvat >= 0 &&
+      volumSalvat <= 1
+    ) {
+      videoEl.volume = volumSalvat;
+    }
+
+    const muteSalvat = localStorage.getItem("player_mute");
+    if(muteSalvat === "true")
+    {
+      videoEl.muted = true;
+    }
+    else if(muteSalvat === "false")
+    {
+      videoEl.muted = false;
+    }
+  }
+}
+
 // 4. INITIALIZARE
 document.addEventListener("DOMContentLoaded", () => {
   //atribui variabile Js elementelor din HTML
@@ -387,6 +444,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const dropZoneJson = document.getElementById("drop-zone-JSON");
   const fileInputJson = document.getElementById("file-input-JSON");
 
+  //incarc setarile din local storage
+  incarcaSetari(video);
   incarcaFilmCurent(video);
   afisarePlaylist(listaPlaylist);
 
@@ -431,17 +490,6 @@ document.addEventListener("DOMContentLoaded", () => {
   window.addEventListener("drop", (e) => {
     if ([...e.dataTransfer.items].some((item) => item.kind === "file")) {
       e.preventDefault();
-    }
-  });
-  window.addEventListener("dragover", (e) => {
-    const fileItems = [...e.dataTransfer.items].filter(
-      (item) => item.kind === "file",
-    );
-    if (fileItems.length > 0) {
-      e.preventDefault();
-      if (!dropZone.contains(e.target)) {
-        e.dataTransfer.dropEffect = "none";
-      }
     }
   });
   window.addEventListener("dragover", (e) => {
