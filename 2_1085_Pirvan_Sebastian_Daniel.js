@@ -716,7 +716,6 @@ document.addEventListener("DOMContentLoaded", () => {
   const ctx = canvas.getContext("2d");
   const listaPlaylist = document.getElementById("listaPlaylist");
   const dropZone = document.getElementById("drop-zone");
-  const preview = document.getElementById("preview");
   const fileInput = document.getElementById("file-input");
   const dropZoneJson = document.getElementById("drop-zone-JSON");
   const fileInputJson = document.getElementById("file-input-JSON");
