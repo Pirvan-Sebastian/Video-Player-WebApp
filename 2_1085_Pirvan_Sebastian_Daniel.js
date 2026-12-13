@@ -1,34 +1,35 @@
-// 1. MODEL
+// -------------------------------------1. MODEL------------------------------------------
+//--pentru test:
 const playlist = [
   {
     titlu: "film1.mp4",
     src: "media/film1.mp4",
-    subtitrari: "media/film1.json",
+    subtitrari: "upload/film1.json",
   },
   {
     titlu: "film2.mp4",
     src: "media/film2.mp4",
-    subtitrari: "media/film2.json",
+    subtitrari: "",
   },
   {
     titlu: "film3.mp4",
     src: "media/film3.mp4",
-    subtitrari: "media/film3.json",
+    subtitrari: "",
   },
   {
     titlu: "film4.mp4",
     src: "media/film4.mp4",
-    subtitrari: "media/film4.json",
+    subtitrari: "",
   },
 ];
-
+// const playlist = [];
 let indexCurent = 0;
-
 let subtitrariCurente = [];
-
 let urlSubtitrariIncarcat = null;
+let mouseX = -1;
+let mouseY = -1;
 
-// 2. AFISARE
+//----------------------- 2. AFISARE------------------------------------------------------------
 function afisarePlaylist(listaEl) {
   // golesc lista (reset)
   listaEl.innerHTML = "";
@@ -117,9 +118,104 @@ function deseneazaVideo(videoEl, canvasEl, ctx) {
   ctx.drawImage(videoEl, 0, 0, vw, vh, dx, dy, dw, dh);
 
   deseneazaSubtitrari(videoEl, canvasEl, ctx);
+  deseneazaControaleCanvas(videoEl, canvasEl, ctx);
 }
 
-// 3. EVENIMENTE
+//desenare butoane
+function deseneazaControaleCanvas(videoEl, canvasEl, ctx) {
+  if (mouseX < 0 || mouseY < 0) return; //nu desenez cand mouse ul e in afara deci -1
+
+  // Coordonate butoane Width Height Y-pozitie pe verticala X-poz pe orizontala
+  const cw = canvasEl.width;
+  const ch = canvasEl.height;
+  const baraH = 34;
+  const baraY = ch - baraH - 10;
+
+  //fac ca la subtitrari o bara semitransparenta
+  ctx.fillStyle = "rgba(0, 0, 0, 0.43)";
+  ctx.fillRect(10, baraY, cw - 20, baraH);
+
+  const btnW = 32; //width comun pt toate butoanele
+  const btnH = 24; //height analog
+  const btnY = baraY + 5; // margine interior
+  const gap = 6;
+
+  const prevX = 10 + 8; // margine 10px + margine interior 8px = 18
+  const playX = prevX + btnW + gap; // 18 + 32 + 6 = 56
+  const nextX = playX + btnW + gap; // 56 + 32 + 6 = 94
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle"; //centrez elementele pe mijloc ca in excel
+
+  let simbolPlay;
+  if (videoEl.paused || videoEl.ended) {
+    simbolPlay = "▶";
+  } else {
+    simbolPlay = "❚❚";
+  }
+
+  const butoane = [
+    { x: prevX, text: "|<" },
+    { x: playX, text: simbolPlay },
+    { x: nextX, text: ">|" },
+  ];
+
+  for (const b of butoane) {
+    let hover = false;
+
+    //daca se afla in buton
+    if (
+      mouseX >= b.x &&
+      mouseX <= b.x + btnW &&
+      mouseY >= btnY &&
+      mouseY <= btnY + btnH
+    ) {
+      hover = true;
+    }
+    if (hover) {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+    } else {
+      ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+    }
+    ctx.fillRect(b.x, btnY, btnW, btnH);
+    ctx.fillStyle = "white";
+    ctx.fillText(b.text, b.x + btnW / 2, btnY + btnH / 2);
+  }
+
+  // Bara de Progres
+  const volW = 70;
+  const progX = 136;
+  const volX = cw - 18 - volW;
+  const progW = volX - progX - 12;
+  const barY = baraY + baraH / 2 - 4;
+
+  ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.fillRect(progX, barY, progW, 8);
+  if (videoEl.duration > 0) {
+    ctx.fillStyle = "white";
+    ctx.fillRect(
+      progX,
+      barY,
+      progW * (videoEl.currentTime / videoEl.duration),
+      8,
+    );
+  }
+
+  // Volum
+  ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+  ctx.fillRect(volX, barY, volW, 8);
+  let volCurent = videoEl.volume;
+  if (videoEl.muted) {
+    volCurent = 0;
+  }
+  ctx.fillStyle = "white";
+  ctx.fillRect(volX, barY, volW * volCurent, 8);
+
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic"; //resetez asezarea textului pentru subtitrari
+}
+
+// ---------------------------------3. EVENIMENTE----------------------------------------------------------------------------
 function onFilmTerminat(videoEl, listaEl) {
   if (playlist.length === 0) return;
 
@@ -420,18 +516,27 @@ function incarcaSetari(videoEl) {
     }
 
     const muteSalvat = localStorage.getItem("player_mute");
-    if(muteSalvat === "true")
-    {
+    if (muteSalvat === "true") {
       videoEl.muted = true;
-    }
-    else if(muteSalvat === "false")
-    {
+    } else if (muteSalvat === "false") {
       videoEl.muted = false;
     }
   }
 }
 
-// 4. INITIALIZARE
+//functii mouse
+function onMouseMoveCanvas(event, canvasEl) {
+  const rect = canvasEl.getBoundingClientRect();
+  mouseX = ((event.clientX - rect.left) * canvasEl.width) / rect.width;
+  mouseY = ((event.clientY - rect.top) * canvasEl.height) / rect.height;
+}
+
+function onMouseLeaveCanvas() {
+  mouseX = -1;
+  mouseY = -1;
+}
+
+// ------------------------------------------4. INITIALIZARE-----------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
   //atribui variabile Js elementelor din HTML
   const video = document.getElementById("videoSursa");
@@ -460,6 +565,13 @@ document.addEventListener("DOMContentLoaded", () => {
   //events canvas
   canvas.addEventListener("click", () => {
     playVideo(video);
+  });
+  canvas.addEventListener("mousemove", (e) => {
+    onMouseMoveCanvas(e, canvas);
+  });
+
+  canvas.addEventListener("mouseleave", () => {
+    onMouseLeaveCanvas();
   });
 
   //cand dau lcik pe un li im ida play la videoul respectiv
