@@ -1,28 +1,20 @@
 // -------------------------------------1. MODEL------------------------------------------
 //--pentru test:
-// const playlist = [
-//   {
-//     titlu: "film1.mp4",
-//     src: "media/film1.mp4",
-//     subtitrari: "upload/film1.json",
-//   },
-//   {
-//     titlu: "film2.mp4",
-//     src: "media/film2.mp4",
-//     subtitrari: "",
-//   },
-//   {
-//     titlu: "film3.mp4",
-//     src: "media/film3.mp4",
-//     subtitrari: "",
-//   },
-//   {
-//     titlu: "film4.mp4",
-//     src: "media/film4.mp4",
-//     subtitrari: "",
-//   },
-// ];
-const playlist = [];
+
+const playlist = [
+  
+  {
+    titlu: "film2.mp4",
+    src: "media/film2.mp4",
+    subtitrari: "",
+  },
+  {
+    titlu: "film4.mp4",
+    src: "media/film4.mp4",
+    subtitrari: "",
+  },
+];
+// const playlist = [];
 let indexCurent = 0;
 let subtitrariCurente = [];
 let urlSubtitrariIncarcat = null;
